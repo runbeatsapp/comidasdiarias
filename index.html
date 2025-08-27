@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoodTrack Minimal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍏</text></svg>">
+    <style>
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 0.5s ease-out forwards;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-stone-100">
+    <div class="container mx-auto max-w-2xl p-4 font-sans text-stone-800 min-h-screen pb-24 sm:pb-4">
+        <header class="text-center my-8">
+            <h1 class="text-4xl sm:text-5xl font-bold text-green-700">
+                <span role="img" aria-label="apple">🍏</span> FoodTrack Minimal
+            </h1>
+            <p class="text-stone-500 mt-2">Tu registro de bienestar diario, simple y motivador.</p>
+        </header>
+
+        <main class="mb-8">
+            <!-- PÁGINA DE ALIMENTACIÓN -->
+            <div id="page-food">
+                <section aria-labelledby="stats-heading" class="mb-6 p-4 bg-white rounded-lg shadow-md flex justify-around text-center">
+                    <h2 id="stats-heading" class="sr-only">Estadísticas del día</h2>
+                    <div>
+                        <p id="stats-points" class="text-2xl font-bold text-green-600">0</p>
+                        <p class="text-sm text-stone-500">Puntos</p>
+                    </div>
+                    <div>
+                        <p id="stats-streak" class="text-2xl font-bold text-orange-500">🔥 0</p>
+                        <p class="text-sm text-stone-500">Racha</p>
+                    </div>
+                    <div>
+                        <p id="stats-food-count" class="text-2xl font-bold text-blue-500">0</p>
+                        <p class="text-sm text-stone-500">Alimentos</p>
+                    </div>
+                </section>
+
+                <form id="food-form" class="p-6 bg-white rounded-lg shadow-md mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="food-name" class="block text-sm font-medium text-stone-600 mb-1">Nombre del Alimento</label>
+                            <input id="food-name" type="text" placeholder="Ej: Manzana" required class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" />
+                        </div>
+                        <div>
+                            <label for="food-time" class="block text-sm font-medium text-stone-600 mb-1">Hora</label>
+                            <input id="food-time" type="time" required class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" />
+                        </div>
+                        <div>
+                            <label for="food-amount" class="block text-sm font-medium text-stone-600 mb-1">Cantidad</label>
+                            <input id="food-amount" type="text" placeholder="Ej: 1 unidad" class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" />
+                        </div>
+                    </div>
+                    <button type="submit" class="mt-4 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+                        Añadir Alimento ✅
+                    </button>
+                </form>
+
+                <section aria-labelledby="food-list-heading">
+                    <h2 id="food-list-heading" class="text-2xl font-semibold mb-4 text-stone-700">Registros de Hoy</h2>
+                    <ul id="food-list" class="space-y-3">
+                        <!-- Las entradas de comida se insertarán aquí -->
+                    </ul>
+                </section>
+                <div id="reset-day-container" class="mt-8 text-center hidden">
+                  <button id="reset-day-button" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" aria-label="Resetear día">
+                      Resetear Día
+                  </button>
+              </div>
+            </div>
+
+            <!-- PÁGINA DE AYUNO -->
+            <div id="page-fasting" class="hidden space-y-8">
+                <section class="p-6 bg-white rounded-lg shadow-md text-center">
+                    <h2 class="text-2xl font-bold text-stone-700 mb-4">Mi Ayuno</h2>
+                    <div id="fasting-active-view" class="hidden space-y-4">
+                        <p class="text-lg text-stone-600">Tiempo transcurrido:</p>
+                        <p id="fasting-timer" class="text-5xl font-mono font-bold text-green-600 tracking-wider">00:00:00</p>
+                        <p class="text-sm text-stone-500">Protocolo actual: <strong id="fasting-current-protocol"></strong></p>
+                        <button id="end-fast-button" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+                            Finalizar Ayuno
+                        </button>
+                    </div>
+                    <div id="fasting-inactive-view" class="space-y-4">
+                        <p class="text-lg text-stone-600">¡Listo para empezar un nuevo ayuno!</p>
+                         <div>
+                            <label for="protocol-select" class="block text-sm font-medium text-stone-600 mb-1">Selecciona tu protocolo:</label>
+                            <select id="protocol-select" class="w-full max-w-xs mx-auto px-3 py-2 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option>16:8</option>
+                                <option>18:6</option>
+                                <option>20:4</option>
+                                <option>OMAD</option>
+                                <option>Custom</option>
+                            </select>
+                        </div>
+                        <button id="start-fast-button" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 ease-in-out transform hover:scale-105">
+                            Comenzar Ayuno
+                        </button>
+                    </div>
+                </section>
+                <section>
+                     <h2 class="text-2xl font-semibold mb-4 text-stone-700">Historial de Ayunos</h2>
+                     <ul id="fasting-history-list" class="space-y-3">
+                        <!-- Las entradas de historial de ayuno se insertarán aquí -->
+                     </ul>
+                </section>
+            </div>
+        </main>
+        
+        <div id="toast" class="fixed bottom-5 right-5 p-4 rounded-lg shadow-xl bg-green-600 text-white font-semibold transition-all duration-300 ease-in-out z-50 opacity-0 translate-y-5 pointer-events-none" aria-live="polite"></div>
+
+        <nav class="fixed bottom-0 left-0 right-0 max-w-2xl mx-auto bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.1)] flex sm:rounded-b-lg">
+            <button id="nav-food" data-page="food" class="nav-button flex-1 text-center py-3 font-semibold transition-colors duration-300 focus:outline-none sm:rounded-bl-lg">
+                🍏 Alimentación
+            </button>
+            <button id="nav-fasting" data-page="fasting" class="nav-button flex-1 text-center py-3 font-semibold transition-colors duration-300 focus:outline-none sm:rounded-br-lg">
+                ⏳ Ayuno
+            </button>
+        </nav>
+    </div>
+
+    <script type="module">
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE & CONSTANTS ---
+            const MOTIVATIONAL_MESSAGES = [
+                "¡Bien hecho!", "¡Tu cuerpo lo agradece!", "¡Un paso más hacia tus metas!",
+                "¡Sigue así, lo estás haciendo genial!", "¡Nutriendo tu cuerpo con conciencia!",
+            ];
+
+            let state = {
+                activeTab: 'food',
+                foodEntries: [],
+                points: 0,
+                streak: 0,
+                lastLogDate: null,
+                activeFastStart: null,
+                fastingHistory: [],
+                selectedProtocol: "16:8",
+            };
+            
+            let fastingTimerInterval = null;
+
+            // --- DOM ELEMENTS ---
+            const pageFood = document.getElementById('page-food');
+            const pageFasting = document.getElementById('page-fasting');
+            const navButtons = document.querySelectorAll('.nav-button');
+
+            // Food Page elements
+            const statsPoints = document.getElementById('stats-points');
+            const statsStreak = document.getElementById('stats-streak');
+            const statsFoodCount = document.getElementById('stats-food-count');
+            const foodForm = document.getElementById('food-form');
+            const foodNameInput = document.getElementById('food-name');
+            const foodTimeInput = document.getElementById('food-time');
+            const foodAmountInput = document.getElementById('food-amount');
+            const foodList = document.getElementById('food-list');
+            const resetDayContainer = document.getElementById('reset-day-container');
+            const resetDayButton = document.getElementById('reset-day-button');
+            const toastEl = document.getElementById('toast');
+
+            // Fasting Page elements
+            const fastingActiveView = document.getElementById('fasting-active-view');
+            const fastingInactiveView = document.getElementById('fasting-inactive-view');
+            const fastingTimer = document.getElementById('fasting-timer');
+            const currentProtocolEl = document.getElementById('fasting-current-protocol');
+            const protocolSelect = document.getElementById('protocol-select');
+            const startFastButton = document.getElementById('start-fast-button');
+            const endFastButton = document.getElementById('end-fast-button');
+            const fastingHistoryList = document.getElementById('fasting-history-list');
+
+            // --- LOCAL STORAGE HELPERS ---
+            const loadState = () => {
+                try {
+                    const storedState = JSON.parse(localStorage.getItem('foodTrackState'));
+                    if (storedState) {
+                        state = { ...state, ...storedState };
+                    }
+                } catch (e) {
+                    console.error("Error loading state from localStorage", e);
+                }
+            };
+
+            const saveState = () => {
+                try {
+                    localStorage.setItem('foodTrackState', JSON.stringify(state));
+                } catch (e) {
+                    console.error("Error saving state to localStorage", e);
+                }
+            };
+            
+            // --- CALENDAR LINK GENERATORS ---
+            const generateFoodCalendarLink = (entry) => {
+                const today = new Date();
+                const [hours, minutes] = entry.time.split(':');
+                today.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0);
+                const startTime = today.toISOString().replace(/[-:.]/g, '').slice(0, -4) + 'Z';
+                const endTime = new Date(today.getTime() + 15 * 60000).toISOString().replace(/[-:.]/g, '').slice(0, -4) + 'Z';
+                const title = encodeURIComponent(`Comida: ${entry.name}`);
+                const details = encodeURIComponent(`Cantidad: ${entry.amount || 'No especificada'}\n\n${entry.motivationalMessage}`);
+                return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startTime}/${endTime}&details=${details}`;
+            };
+
+            const generateFastingCalendarLink = (session) => {
+                const startTime = new Date(session.startTime).toISOString().replace(/[-:.]/g, '').slice(0, -4) + 'Z';
+                const endTime = new Date(session.endTime).toISOString().replace(/[-:.]/g, '').slice(0, -4) + 'Z';
+                const title = encodeURIComponent(`Ayuno completado: ${session.protocol}`);
+                const details = encodeURIComponent(`Duración total: ${session.durationHours.toFixed(2)} horas.`);
+                return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startTime}/${endTime}&details=${details}`;
+            };
+
+            // --- RENDER FUNCTIONS ---
+            const renderFoodPage = () => {
+                statsPoints.textContent = state.points;
+                statsStreak.textContent = `🔥 ${state.streak}`;
+                statsFoodCount.textContent = state.foodEntries.length;
+
+                foodList.innerHTML = '';
+                if (state.foodEntries.length === 0) {
+                    foodList.innerHTML = `<div class="text-center p-8 bg-white rounded-lg shadow-md"><p class="text-stone-500">Aún no has registrado ningún alimento hoy.</p><p class="text-3xl mt-2" role="img" aria-label="salad">🥗</p></div>`;
+                    resetDayContainer.classList.add('hidden');
+                } else {
+                    [...state.foodEntries].reverse().forEach(entry => {
+                        const li = document.createElement('li');
+                        li.className = 'bg-white p-4 rounded-lg shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center animate-fade-in';
+                        li.innerHTML = `
+                            <div class="flex-1 mb-3 sm:mb-0 sm:mr-4">
+                                <p class="font-bold text-lg text-green-800">${entry.name}</p>
+                                <p class="text-sm text-stone-500">
+                                <span class="font-semibold">Hora:</span> ${entry.time} | <span class="font-semibold">Cantidad:</span> ${entry.amount || 'No especificada'}
+                                </p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-green-600 font-bold">✅ +10 pts</span>
+                                <a href="${generateFoodCalendarLink(entry)}" target="_blank" rel="noopener noreferrer" class="bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold py-2 px-3 rounded-lg text-sm transition-colors duration-200 flex items-center" aria-label="Enviar ${entry.name} a Google Calendar">
+                                    <span role="img" aria-hidden="true" class="mr-2">📅</span> Enviar a Calendar
+                                </a>
+                            </div>`;
+                        foodList.appendChild(li);
+                    });
+                    resetDayContainer.classList.remove('hidden');
+                }
+            };
+            
+            const renderFastingPage = () => {
+                protocolSelect.value = state.selectedProtocol;
+                
+                if (state.activeFastStart) {
+                    fastingInactiveView.classList.add('hidden');
+                    fastingActiveView.classList.remove('hidden');
+                    currentProtocolEl.textContent = state.selectedProtocol;
+                } else {
+                    fastingInactiveView.classList.remove('hidden');
+                    fastingActiveView.classList.add('hidden');
+                }
+
+                fastingHistoryList.innerHTML = '';
+                if (state.fastingHistory.length === 0) {
+                    fastingHistoryList.innerHTML = `<div class="text-center p-8 bg-white rounded-lg shadow-md"><p class="text-stone-500">Aún no tienes ayunos registrados.</p></div>`;
+                } else {
+                    state.fastingHistory.forEach(session => {
+                        const li = document.createElement('li');
+                        li.className = 'bg-white p-4 rounded-lg shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center';
+                        li.innerHTML = `
+                            <div class="flex-1 mb-3 sm:mb-0 sm:mr-4">
+                                <p class="font-bold text-lg text-blue-800">${session.protocol}</p>
+                                <p class="text-sm text-stone-500">
+                                    <span class="font-semibold">Duración:</span> ${session.durationHours.toFixed(2)} horas
+                                </p>
+                                <p class="text-xs text-stone-400">
+                                    ${new Date(session.startTime).toLocaleString()} - ${new Date(session.endTime).toLocaleString()}
+                                </p>
+                            </div>
+                            <a href="${generateFastingCalendarLink(session)}" target="_blank" rel="noopener noreferrer" class="bg-blue-100 hover:bg-blue-200 text-blue-800 font-bold py-2 px-3 rounded-lg text-sm transition-colors duration-200 flex items-center" aria-label="Enviar ayuno de ${session.protocol} a Google Calendar">
+                                <span role="img" aria-hidden="true" class="mr-2">📅</span> Enviar a Calendar
+                            </a>`;
+                        fastingHistoryList.appendChild(li);
+                    });
+                }
+            };
+
+            const updateUI = () => {
+                // Handle tab visibility
+                pageFood.classList.toggle('hidden', state.activeTab !== 'food');
+                pageFasting.classList.toggle('hidden', state.activeTab !== 'fasting');
+
+                // Handle nav button styles
+                navButtons.forEach(btn => {
+                    const isActive = btn.dataset.page === state.activeTab;
+                    btn.classList.toggle('bg-green-600', isActive);
+                    btn.classList.toggle('text-white', isActive);
+                    btn.classList.toggle('bg-white', !isActive);
+                    btn.classList.toggle('text-stone-600', !isActive);
+                    btn.setAttribute('aria-pressed', isActive);
+                });
+                
+                if (state.activeTab === 'food') renderFoodPage();
+                if (state.activeTab === 'fasting') renderFastingPage();
+                
+                saveState();
+            };
+
+            // --- EVENT HANDLERS ---
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    state.activeTab = button.dataset.page;
+                    updateUI();
+                });
+            });
+
+            foodForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = foodNameInput.value.trim();
+                const time = foodTimeInput.value;
+                const amount = foodAmountInput.value.trim();
+                if (!name || !time) return;
+
+                const today = new Date().toISOString().split('T')[0];
+                if (state.lastLogDate !== today) {
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    state.streak = state.lastLogDate === yesterday.toISOString().split('T')[0] ? state.streak + 1 : 1;
+                } else if (state.streak === 0 && state.foodEntries.length === 0) {
+                  state.streak = 1;
+                }
+                state.lastLogDate = today;
+                
+                const motivationalMessage = MOTIVATIONAL_MESSAGES[Math.floor(Math.random() * MOTIVATIONAL_MESSAGES.length)];
+                state.foodEntries.push({ id: Date.now(), name, time, amount, motivationalMessage });
+                state.points += 10;
+
+                showToast(motivationalMessage);
+                foodForm.reset();
+                foodTimeInput.value = new Date().toTimeString().slice(0, 5);
+                updateUI();
+            });
+            
+            resetDayButton.addEventListener('click', () => {
+                if (confirm('¿Estás seguro de que quieres borrar todos los registros de hoy?')) {
+                    state.foodEntries = [];
+                    state.points = 0;
+                    updateUI();
+                }
+            });
+
+            protocolSelect.addEventListener('change', (e) => {
+                state.selectedProtocol = e.target.value;
+                saveState();
+            });
+
+            startFastButton.addEventListener('click', () => {
+                state.activeFastStart = new Date().toISOString();
+                startFastingTimer();
+                updateUI();
+            });
+
+            endFastButton.addEventListener('click', () => {
+                if (!state.activeFastStart) return;
+                stopFastingTimer();
+                const endTime = new Date();
+                const startTime = new Date(state.activeFastStart);
+                const durationMs = endTime.getTime() - startTime.getTime();
+
+                const newSession = {
+                    id: Date.now(),
+                    protocol: state.selectedProtocol,
+                    startTime: startTime.toISOString(),
+                    endTime: endTime.toISOString(),
+                    durationHours: durationMs / (1000 * 60 * 60)
+                };
+                
+                state.fastingHistory = [newSession, ...state.fastingHistory];
+                state.activeFastStart = null;
+                updateUI();
+            });
+
+            // --- UTILITY FUNCTIONS ---
+            const showToast = (message) => {
+                toastEl.textContent = message;
+                toastEl.classList.remove('opacity-0', 'translate-y-5', 'pointer-events-none');
+                setTimeout(() => {
+                    toastEl.classList.add('opacity-0', 'translate-y-5', 'pointer-events-none');
+                }, 2500);
+            };
+            
+            const formatDuration = (seconds) => {
+                const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+                const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+                const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+                return `${h}:${m}:${s}`;
+            };
+            
+            const updateTimerDisplay = () => {
+                if (!state.activeFastStart) return;
+                const now = new Date();
+                const start = new Date(state.activeFastStart);
+                const elapsedSeconds = Math.floor((now.getTime() - start.getTime()) / 1000);
+                fastingTimer.textContent = formatDuration(elapsedSeconds);
+            };
+            
+            const startFastingTimer = () => {
+                if (fastingTimerInterval) clearInterval(fastingTimerInterval);
+                updateTimerDisplay();
+                fastingTimerInterval = setInterval(updateTimerDisplay, 1000);
+            };
+
+            const stopFastingTimer = () => {
+                clearInterval(fastingTimerInterval);
+                fastingTimerInterval = null;
+            };
+
+            const checkDate = () => {
+                const today = new Date().toISOString().split('T')[0];
+                if (state.lastLogDate && state.lastLogDate !== today) {
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    if (state.lastLogDate !== yesterday.toISOString().split('T')[0]) {
+                        state.streak = 0;
+                    }
+                    state.foodEntries = [];
+                    state.points = 0;
+                }
+            };
+
+            // --- INITIALIZATION ---
+            function init() {
+                loadState();
+                checkDate();
+                foodTimeInput.value = new Date().toTimeString().slice(0, 5);
+                if(state.activeFastStart) {
+                    startFastingTimer();
+                }
+                updateUI();
+            }
+
+            init();
+        });
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
